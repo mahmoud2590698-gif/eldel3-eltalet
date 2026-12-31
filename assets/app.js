@@ -31,7 +31,7 @@
     Array.prototype.forEach.call(document.querySelectorAll(".chap"), function (b) {
       b.addEventListener("click", function () {
         var t = b.getAttribute("data-t");
-        player.src = base + "?start=" + t + "&autoplay=1&rel=0";
+        player.src = base + "?start=" + t + "&autoplay=1&rel=0&playsinline=1";
         player.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     });

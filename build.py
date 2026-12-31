@@ -529,7 +529,8 @@ def main():
   <div class="chips">{chips}</div>
 </section>
 <section class="wrap player-wrap">
-  <div class="player"><iframe id="player" src="https://www.youtube-nocookie.com/embed/{v['id']}?rel=0" title="{esc(v['title'])}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+  <div class="player"><iframe id="player" src="https://www.youtube-nocookie.com/embed/{v['id']}?rel=0&amp;playsinline=1" title="{esc(v['title'])}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <p class="player-note">لو المشغّل مشتغلش عندك، <a href="https://www.youtube.com/watch?v={v['id']}" target="_blank" rel="noopener">افتح الحلقة على يوتيوب</a>.</p>
 </section>
 <section class="wrap ep-body">
   <div class="desc">
