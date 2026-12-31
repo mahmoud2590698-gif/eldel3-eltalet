@@ -222,3 +222,21 @@ blockquote{margin:0;padding:16px 18px;border-inline-start:3px solid var(--brand)
   .pl-grid{grid-template-columns:repeat(2,1fr)}
   .desc{padding:18px}
 }
+
+/* ---------------- read / articles */
+.chip-read{background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.3);color:#9FE9DC}
+.read-lead{max-width:70ch;margin:-6px 0 18px}
+.read-ex{color:var(--muted);font-size:13.5px;line-height:1.7;margin:0}
+.read-card .card-body{gap:6px}
+.read-note{color:var(--muted);font-size:12.5px;line-height:1.8;max-width:78ch;border-inline-start:2px solid var(--line-2);padding-inline-start:12px}
+.art-head .eyebrow{margin-bottom:10px}
+.art-sub{color:#C3CEE0;font-size:1.05rem;max-width:60ch;margin:6px 0 12px}
+.article{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 38px;max-width:820px;margin-inline:auto;font-size:17px;line-height:2.05;color:#DCE4F0}
+.article h2{font-size:1.28rem;color:#fff;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.article h2:first-child{margin-top:0}
+.article p{margin:0 0 1.05em}
+.article ul{padding-inline-start:22px;margin:0 0 1.2em}
+.article li{margin-bottom:8px}
+.article b{color:#fff}
+.art-foot{max-width:820px;margin:18px auto 40px}
+@media (max-width:640px){.article{padding:22px 20px;font-size:16px;line-height:1.95}}

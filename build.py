@@ -205,8 +205,8 @@ BUILD_DATE = "31 ديسمبر 2026"
 def page(title, desc, body, depth, active="", og="", extra_head=""):
     p = "../" * depth
     nav = [("index.html", "الرئيسية", "home"), ("playlists.html", "القوائم", "playlists"),
-           ("episodes.html", "الحلقات", "episodes"), ("shorts.html", "شورتس", "shorts"),
-           ("about.html", "عن القناة", "about")]
+           ("episodes.html", "الحلقات", "episodes"), ("read.html", "اقرأ", "read"),
+           ("shorts.html", "شورتس", "shorts"), ("about.html", "عن القناة", "about")]
     links = "".join(
         f'<a class="nav-link{" is-active" if k == active else ""}" href="{p}{h}">{esc(t)}</a>'
         for h, t, k in nav)
@@ -334,6 +334,16 @@ def main():
 
     shorts = [{"id": e["id"], "title": e.get("title") or ""} for e in (shorts_raw.get("entries") or []) if e.get("id")]
 
+    art_path = os.path.join(DATA, "articles.json")
+    ART = json.load(open(art_path, encoding="utf-8")) if os.path.exists(art_path) else {"note": "", "articles": []}
+    ARTICLES = ART.get("articles", [])
+    ART_BY_ID = {a["id"]: a for a in ARTICLES}
+    for a in ARTICLES:
+        v = next((x for x in videos if x["id"] == a["id"]), None)
+        if v:
+            a["episode_title"] = v["title"]
+            a["date"] = v["published"]
+
     total_sec = sum(v["duration"] for v in videos)
     total_views = sum(v["views"] for v in videos)
     hours = round(total_sec / 3600)
@@ -406,6 +416,23 @@ def main():
       <img src="https://i.ytimg.com/vi/{s['id']}/frame0.jpg" alt="" loading="lazy">
       <span class="short-t">{esc(s['title'])}</span></a>""" for s in shorts[:12])
 
+    articles_home = ""
+    if ARTICLES:
+        cards = "".join(
+            f"""<article class="card read-card">
+  <a class="thumb" href="read/{a['id']}.html"><img src="https://i.ytimg.com/vi/{a['id']}/hqdefault.jpg" alt="" loading="lazy"><span class="dur">{a.get('minutes','')} د قراءة</span></a>
+  <div class="card-body"><span class="chip chip-read">مادة مقروءة</span>
+    <h3 class="card-title"><a href="read/{a['id']}.html">{esc(a['title'])}</a></h3>
+    <p class="read-ex">{esc(a.get('excerpt',''))}</p>
+    <p class="meta"><span>{esc(fmt_date(a.get('date','')))}</span></p>
+  </div>
+</article>""" for a in ARTICLES[:3])
+        articles_home = f"""<section class="wrap">
+  <div class="sec-head"><h2>اقرأ</h2><a class="more" href="read.html">كل المقالات ←</a></div>
+  <p class="muted read-lead">حلقات مكتوبة تقرأها في دقايق: نفس كلام الحلقة، منظّم بعناوين وفقرات.</p>
+  <div class="grid">{cards}</div>
+</section>"""
+
     home_body = f"""
 {hero}
 {feat_html}
@@ -413,6 +440,7 @@ def main():
   <div class="sec-head"><h2>أحدث الحلقات</h2><a class="more" href="episodes.html">كل الحلقات ←</a></div>
   <div class="grid">{latest_html}</div>
 </section>
+{articles_home}
 <section class="wrap">
   <div class="sec-head"><h2>قوائم التشغيل</h2><a class="more" href="playlists.html">كل القوائم ←</a></div>
   <div class="pl-grid">{pl_tiles}</div>
@@ -519,6 +547,8 @@ def main():
       <span class="row-thumb"><img src="https://i.ytimg.com/vi/{r['id']}/mqdefault.jpg" alt="" loading="lazy"></span>
       <span class="row-txt"><b>{esc(r.get('title') or '')}</b></span></a>""" for r in related[:8])
         chips = "".join(f'<a class="chip" href="../p/{pid}.html">{esc(pls_by_id[pid]["title"])}</a>' for pid in v["playlists"])
+        if v["id"] in ART_BY_ID:
+            chips = f'<a class="chip chip-read" href="../read/{v["id"]}.html">اقرأ المادة المكتوبة</a>' + chips
         desc_html = render_blocks(v["blocks"]) if v["has_body"] else \
             '<p class="muted">لا يوجد وصف مكتوب لهذه الحلقة على يوتيوب.</p>'
         body = f"""
@@ -582,8 +612,53 @@ def main():
   </div>
 </section>""", 0, "about"))
 
+    # ---------------------------------------------------------------- read
+    if ARTICLES:
+        rcards = "".join(
+            f"""<article class="card read-card">
+  <a class="thumb" href="read/{a['id']}.html"><img src="https://i.ytimg.com/vi/{a['id']}/hqdefault.jpg" alt="" loading="lazy"><span class="dur">{a.get('minutes','')} د قراءة</span></a>
+  <div class="card-body"><span class="chip chip-read">مادة مقروءة</span>
+    <h3 class="card-title"><a href="read/{a['id']}.html">{esc(a['title'])}</a></h3>
+    <p class="read-ex">{esc(a.get('excerpt',''))}</p>
+    <p class="meta"><span>{esc(fmt_date(a.get('date','')))}</span></p>
+  </div>
+</article>""" for a in ARTICLES)
+        read_body = f"""
+<section class="wrap page-head">
+  <h1>اقرأ</h1>
+  <p class="muted">حلقات القناة في صورة مكتوبة: نفس كلام الحلقة، مقسّم بعناوين فرعية وفقرات، بعد تصحيح أخطاء التفريغ الآلي — من غير إضافة محتوى من عندنا.</p>
+  <p class="read-note">{esc(ART.get('note',''))}</p>
+</section>
+<section class="wrap"><div class="grid">{rcards}</div></section>"""
+        open(os.path.join(OUT, "read.html"), "w", encoding="utf-8").write(
+            page("اقرأ — الضلع الثالث", "حلقات قناة الضلع الثالث في صورة مكتوبة قابلة للقراءة.",
+                 read_body, 0, "read"))
+
+        os.makedirs(os.path.join(OUT, "read"), exist_ok=True)
+        for a in ARTICLES:
+            v = next((x for x in videos if x["id"] == a["id"]), None)
+            ep = f'<a class="btn btn-ghost" href="../e/{a["id"]}.html">صفحة الحلقة</a>' if v else ""
+            body = f"""
+<section class="wrap page-head art-head">
+  <a class="back" href="../read.html">→ كل المقالات</a>
+  <span class="eyebrow">مادة مقروءة</span>
+  <h1>{esc(a['title'])}</h1>
+  <p class="art-sub">{esc(a.get('subtitle',''))}</p>
+  <p class="meta"><span>{esc(fmt_date(a.get('date','')))}</span><span class="dot"></span><span>{a.get('minutes','')} دقايق قراءة</span></p>
+  <div class="chips">{ep}<a class="btn btn-ghost" href="https://www.youtube.com/watch?v={a['id']}" target="_blank" rel="noopener">شاهد الحلقة</a></div>
+</section>
+<section class="wrap"><article class="article">{a['html']}</article>
+  <p class="read-note art-foot">{esc(ART.get('note',''))}</p>
+</section>"""
+            open(os.path.join(OUT, "read", f"{a['id']}.html"), "w", encoding="utf-8").write(
+                page(f"{a['title']} — الضلع الثالث", a.get("excerpt") or a["title"], body, 1, "read",
+                     og=f"https://i.ytimg.com/vi/{a['id']}/hqdefault.jpg"))
+
     # ---------------------------------------------------------------- extras
     urls = ["index.html", "episodes.html", "playlists.html", "shorts.html", "about.html"]
+    if ARTICLES:
+        urls.append("read.html")
+        urls += [f"read/{a['id']}.html" for a in ARTICLES]
     urls += [f"e/{v['id']}.html" for v in videos]
     urls += [f"p/{p['id']}.html" for p in playlists]
     site = "https://mahmoud2590698-gif.github.io/eldel3-eltalet/"
