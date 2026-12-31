@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mahmoud2590698-gif.github.io/eldel3-eltalet/sitemap.xml
