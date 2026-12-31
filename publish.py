@@ -44,6 +44,9 @@ def main():
     print("files:", len(files))
     # GitHub rejects blobs in a repo with no commits: seed the first commit first
     seed = [f for f in files if f[0] == "README.md"]
+    st_ref, _ = call("GET", f"/repos/{OWNER}/{REPO}/git/refs/heads/main")
+    if st_ref == 200:
+        seed = []
     if seed:
         rel, full = seed[0]
         st, res = call("PUT", f"/repos/{OWNER}/{REPO}/contents/{rel}",

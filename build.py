@@ -198,7 +198,7 @@ def render_blocks(blocks):
 
 
 # ---------------------------------------------------------------- site plumbing
-CSS_VER = "1"
+CSS_VER = "2"
 BUILD_DATE = "31 ديسمبر 2026"
 
 
@@ -341,6 +341,10 @@ def main():
     os.makedirs(os.path.join(OUT, "e"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "p"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
+    src_assets = os.path.join(ROOT, "assets")
+    if os.path.isdir(src_assets):
+        for n in os.listdir(src_assets):
+            shutil.copy(os.path.join(src_assets, n), os.path.join(OUT, "assets", n))
 
     stats_html = f"""
     <div class="stats">
